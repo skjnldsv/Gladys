@@ -222,7 +222,7 @@ describe('Connection lost notice', () => {
         .should('eq', true);
 
       // Gladys answers again: "Retry" reloads the app, which works
-      gladysAnswers('/api/v1/me');
+      gladysAnswers('/api/v1/me').as('meAnswered');
       gladysAnswers('/api/v1/dashboard');
       gladysAnswers('/api/v1/ping').as('ping');
       cy.get('[data-cy=connection-lost-notice-retry]').click();
@@ -230,6 +230,9 @@ describe('Connection lost notice', () => {
       cy.window()
         .its('pageBeforeRetry')
         .should('not.exist');
+      // Left before its session check is answered, this page would see the request fail when the
+      // test ends, and reload itself in the middle of the next test
+      cy.wait('@meAnswered');
       cy.get('[data-cy=sidebar-nav]').should('exist');
       cy.get(notice).should('not.exist');
     });
